@@ -4,8 +4,7 @@
   "description": "MCP server for Octopus Energy API",
   "type": "module",
   "bin": {
-    "tako-mcp": "dist/index.js",
-    "tako-mcp-get-credentials": "dist/get-credentials.js"
+    "tako-mcp": "dist/index.js"
   },
   "main": "./dist/index.js",
   "files": [

@@ -2,17 +2,18 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { OctopusClient } from "./client.js";
 import { createMcpServer } from "./server.js";
 
-const apiKey = process.env.OCTOPUS_API_KEY;
+const email = process.env.OCTOPUS_EMAIL;
+const password = process.env.OCTOPUS_PASSWORD;
 const accountNumber = process.env.OCTOPUS_ACCOUNT_NUMBER;
 
-if (!apiKey || !accountNumber) {
+if (!email || !password || !accountNumber) {
 	console.error(
-		"Missing required environment variables: OCTOPUS_API_KEY, OCTOPUS_ACCOUNT_NUMBER",
+		"Missing required environment variables: OCTOPUS_EMAIL, OCTOPUS_PASSWORD, OCTOPUS_ACCOUNT_NUMBER",
 	);
 	process.exit(1);
 }
 
-const client = new OctopusClient(apiKey, accountNumber);
+const client = new OctopusClient(email, password, accountNumber);
 const mcpServer = createMcpServer(client);
 
 if (process.argv.includes("--http")) {
