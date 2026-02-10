@@ -39,11 +39,21 @@ npx tako-mcp-get-credentials > .env
 
 ## 使い方
 
+デフォルトは stdio トランスポートで動作します。
+
 ```bash
 OCTOPUS_API_KEY=<token> OCTOPUS_ACCOUNT_NUMBER=A-AAAA1111 npx tako-mcp
 ```
 
-デフォルトで `http://localhost:3000` で起動します。MCP エンドポイントは `/mcp` です。
+### HTTP モード
+
+`--http` フラグで Streamable HTTP トランスポートに切り替えられます。
+
+```bash
+OCTOPUS_API_KEY=<token> OCTOPUS_ACCOUNT_NUMBER=A-AAAA1111 npx tako-mcp --http
+```
+
+`PORT` 未指定時は空きポートが自動選択されます。
 
 ### 環境変数
 
@@ -51,7 +61,7 @@ OCTOPUS_API_KEY=<token> OCTOPUS_ACCOUNT_NUMBER=A-AAAA1111 npx tako-mcp
 |---|---|---|
 | `OCTOPUS_API_KEY` | Yes | Octopus Energy API キー（Basic Auth のユーザー名として使用） |
 | `OCTOPUS_ACCOUNT_NUMBER` | Yes | アカウント番号（例: `A-AAAA1111`） |
-| `PORT` | No | HTTP サーバーのポート番号（デフォルト: `3000`） |
+| `PORT` | No | HTTP モード時のポート番号（デフォルト: 自動選択） |
 
 ## MCP ツール一覧
 
@@ -69,16 +79,31 @@ OCTOPUS_API_KEY=<token> OCTOPUS_ACCOUNT_NUMBER=A-AAAA1111 npx tako-mcp
 
 ## クライアント設定
 
-### Claude Code
+### Claude Desktop / Claude Code
 
-MCP 設定に以下を追加:
+```json
+{
+  "mcpServers": {
+    "tako-mcp": {
+      "command": "npx",
+      "args": ["-y", "tako-mcp"],
+      "env": {
+        "OCTOPUS_API_KEY": "<your-api-key>",
+        "OCTOPUS_ACCOUNT_NUMBER": "A-AAAA1111"
+      }
+    }
+  }
+}
+```
+
+### HTTP モード
 
 ```json
 {
   "mcpServers": {
     "tako-mcp": {
       "type": "http",
-      "url": "http://localhost:3000/mcp"
+      "url": "http://localhost:<port>/mcp"
     }
   }
 }

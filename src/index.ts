@@ -1,6 +1,4 @@
-import { StreamableHTTPTransport } from "@hono/mcp";
-import { serve } from "@hono/node-server";
-import { Hono } from "hono";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { OctopusClient } from "./client.js";
 import { createMcpServer } from "./server.js";
 
@@ -14,21 +12,29 @@ if (!apiKey || !accountNumber) {
 	process.exit(1);
 }
 
-const port = Number(process.env.PORT) || 3000;
-
 const client = new OctopusClient(apiKey, accountNumber);
 const mcpServer = createMcpServer(client);
 
-const transport = new StreamableHTTPTransport();
-await mcpServer.connect(transport);
+if (process.argv.includes("--http")) {
+	const { StreamableHTTPTransport } = await import("@hono/mcp");
+	const { serve } = await import("@hono/node-server");
+	const { Hono } = await import("hono");
 
-const app = new Hono();
+	// PORT 未指定時は OS が空きポートを自動割り当て
+	const port = process.env.PORT ? Number(process.env.PORT) : 0;
 
-app.all("/mcp", (c) => transport.handleRequest(c));
+	const transport = new StreamableHTTPTransport();
+	await mcpServer.connect(transport);
 
-app.get("/health", (c) => c.json({ status: "ok" }));
+	const app = new Hono();
+	app.all("/mcp", (c) => transport.handleRequest(c));
+	app.get("/health", (c) => c.json({ status: "ok" }));
 
-serve({ fetch: app.fetch, port }, () => {
-	console.error(`tako-mcp server running on http://localhost:${port}`);
-	console.error(`MCP endpoint: http://localhost:${port}/mcp`);
-});
+	serve({ fetch: app.fetch, port }, (info) => {
+		console.error(`tako-mcp server running on http://localhost:${info.port}`);
+		console.error(`MCP endpoint: http://localhost:${info.port}/mcp`);
+	});
+} else {
+	const transport = new StdioServerTransport();
+	await mcpServer.connect(transport);
+}
