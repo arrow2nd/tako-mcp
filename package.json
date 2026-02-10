@@ -4,15 +4,27 @@
   "description": "MCP server for Octopus Energy API",
   "type": "module",
   "bin": {
-    "tako-mcp": "./dist/index.js",
-    "tako-mcp-get-credentials": "./dist/get-credentials.js"
+    "tako-mcp": "dist/index.js",
+    "tako-mcp-get-credentials": "dist/get-credentials.js"
   },
   "main": "./dist/index.js",
   "files": [
     "dist"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arrow2nd/tako-mcp.git"
+  },
+  "homepage": "https://github.com/arrow2nd/tako-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/arrow2nd/tako-mcp/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && chmod +x dist/*.js",
+    "prepublishOnly": "npm run build",
     "dev": "tsx src/index.ts",
     "check": "biome check",
     "typecheck": "tsc --noEmit"
