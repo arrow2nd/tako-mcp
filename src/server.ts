@@ -7,7 +7,7 @@ import { registerConsumptionTools } from "./tools/consumption.js";
 export function createMcpServer(client: OctopusClient): McpServer {
 	const server = new McpServer({
 		name: "tako-mcp",
-		version: "0.2.0",
+		version: "1.0.0",
 	});
 
 	registerAccountTools(server, client);
