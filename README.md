@@ -16,12 +16,31 @@
 ## 必要条件
 
 - Node.js 22+
-- Octopus Energy の API キーとアカウント番号（[こちらから取得](https://octopus.energy/dashboard/new/accounts/personal-details/api-access)）
+- Octopus Energy の API キーとアカウント番号
+
+## セットアップ
+
+### API キーとアカウント番号の取得
+
+メールアドレスとパスワードから、Kraken GraphQL API 経由で取得できます。
+
+```bash
+npx tako-mcp-get-credentials
+```
+
+対話的に Email / Password を入力すると、`OCTOPUS_API_KEY` と `OCTOPUS_ACCOUNT_NUMBER` が標準出力に出力されます。
+
+```bash
+# .env ファイルに直接書き出す場合
+npx tako-mcp-get-credentials > .env
+```
+
+デフォルトでは Octopus Energy Japan の API (`https://api.oejp-kraken.energy/v1/graphql/`) を使用します。他リージョンの場合は `KRAKEN_GRAPHQL_URL` 環境変数で上書きしてください。
 
 ## 使い方
 
 ```bash
-OCTOPUS_API_KEY=sk_live_xxxx OCTOPUS_ACCOUNT_NUMBER=A-AAAA1111 npx tako-mcp
+OCTOPUS_API_KEY=<token> OCTOPUS_ACCOUNT_NUMBER=A-AAAA1111 npx tako-mcp
 ```
 
 デフォルトで `http://localhost:3000` で起動します。MCP エンドポイントは `/mcp` です。
