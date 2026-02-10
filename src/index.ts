@@ -29,6 +29,6 @@ app.all("/mcp", (c) => transport.handleRequest(c));
 app.get("/health", (c) => c.json({ status: "ok" }));
 
 serve({ fetch: app.fetch, port }, () => {
-	console.log(`tako-mcp server running on http://localhost:${port}`);
-	console.log(`MCP endpoint: http://localhost:${port}/mcp`);
+	console.error(`tako-mcp server running on http://localhost:${port}`);
+	console.error(`MCP endpoint: http://localhost:${port}/mcp`);
 });
