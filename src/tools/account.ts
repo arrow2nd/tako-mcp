@@ -1,5 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { OctopusClient } from "../client.js";
+import { formatAccount } from "../format.js";
 
 export function registerAccountTools(server: McpServer, client: OctopusClient) {
 	server.registerTool(
@@ -23,9 +24,7 @@ export function registerAccountTools(server: McpServer, client: OctopusClient) {
 			};
 
 			return {
-				content: [
-					{ type: "text" as const, text: JSON.stringify(sanitized, null, 2) },
-				],
+				content: [{ type: "text" as const, text: formatAccount(sanitized) }],
 			};
 		},
 	);

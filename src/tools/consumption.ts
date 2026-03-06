@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { OctopusClient } from "../client.js";
+import { formatConsumption } from "../format.js";
 
 export function registerConsumptionTools(
 	server: McpServer,
@@ -31,9 +32,7 @@ export function registerConsumptionTools(
 			);
 
 			return {
-				content: [
-					{ type: "text" as const, text: JSON.stringify(data, null, 2) },
-				],
+				content: [{ type: "text" as const, text: formatConsumption(data) }],
 			};
 		},
 	);
