@@ -13,44 +13,40 @@ type SanitizedAccount = {
 
 export function formatAccount(account: SanitizedAccount): string {
 	const lines: string[] = [
-		"# アカウント情報",
-		"",
-		`- **アカウント番号**: ${account.number}`,
-		`- **ステータス**: ${account.status}`,
-		`- **残高**: ${account.balance} 円`,
+		"account:",
+		`  number: "${account.number}"`,
+		`  status: ${account.status}`,
+		`  balance: ${account.balance}`,
+		"  properties:",
 	];
 
 	for (const prop of account.properties) {
-		lines.push("", `## 物件: ${prop.id}`);
+		lines.push(`    - id: "${prop.id}"`, "      supplyPoints:");
 
 		for (const sp of prop.electricitySupplyPoints) {
-			const meters = sp.meters.map((m) => m.serialNumber).join(", ");
 			lines.push(
-				"",
-				`### 供給ポイント: ${sp.spin}`,
-				"",
-				`- **ステータス**: ${sp.status}`,
-				`- **メーター**: ${meters || "なし"}`,
+				`        - spin: "${sp.spin}"`,
+				`          status: ${sp.status}`,
 			);
 
-			if (sp.agreements.length > 0) {
-				lines.push(
-					"",
-					"#### 契約一覧",
-					"",
-					"| ID | 開始日 | 終了日 | プラン | 基本料金(/日) |",
-					"|----|--------|--------|--------|----------------|",
-				);
+			const serials = sp.meters.map((m) => m.serialNumber);
+			if (serials.length > 0) {
+				lines.push(`          meters: [${serials.join(", ")}]`);
+			}
 
+			if (sp.agreements.length > 0) {
+				lines.push("          agreements:");
 				for (const a of sp.agreements) {
-					const validTo = a.validTo ?? "-";
-					const plan = a.product?.displayName ?? "-";
-					const charge = a.product?.standingChargePricePerDay
-						? `¥${a.product.standingChargePricePerDay}`
-						: "-";
+					lines.push(`            - from: "${a.validFrom}"`);
 					lines.push(
-						`| ${a.id} | ${a.validFrom} | ${validTo} | ${plan} | ${charge} |`,
+						`              to: ${a.validTo ? `"${a.validTo}"` : "null"}`,
 					);
+					lines.push(`              plan: ${a.product?.displayName ?? "null"}`);
+					if (a.product?.standingChargePricePerDay) {
+						lines.push(
+							`              dailyCharge: ${a.product.standingChargePricePerDay}`,
+						);
+					}
 				}
 			}
 		}
@@ -60,35 +56,31 @@ export function formatAccount(account: SanitizedAccount): string {
 }
 
 export function formatConsumption(readings: HalfHourlyReading[]): string {
-	const lines: string[] = [
-		"# 電力消費データ",
-		"",
-		"| 開始 | 終了 | 消費量 (kWh) | 推定コスト | ステップ | 料金帯 |",
-		"|------|------|-------------|-----------|---------|--------|",
-	];
+	const lines: string[] = ["readings:"];
 
 	for (const r of readings) {
-		const cost = r.costEstimate ? `¥${r.costEstimate}` : "-";
-		const step = r.consumptionStep?.toString() ?? "-";
-		const band = r.consumptionRateBand ?? "-";
-		lines.push(
-			`| ${r.startAt} | ${r.endAt} | ${r.value} | ${cost} | ${step} | ${band} |`,
-		);
+		lines.push(`  - start: "${r.startAt}"`, `    kWh: ${r.value}`);
+		if (r.costEstimate) {
+			lines.push(`    cost: ${r.costEstimate}`);
+		}
+		if (r.consumptionRateBand) {
+			lines.push(`    band: ${r.consumptionRateBand}`);
+		}
 	}
 
 	return lines.join("\n");
 }
 
 export function formatPostalAreas(areas: PostalArea[]): string {
-	const lines: string[] = [
-		"# 郵便番号検索結果",
-		"",
-		"| 郵便番号 | 都道府県 | 市区町村 | 地域 |",
-		"|----------|----------|----------|------|",
-	];
+	const lines: string[] = ["areas:"];
 
 	for (const a of areas) {
-		lines.push(`| ${a.postcode} | ${a.prefecture} | ${a.city} | ${a.area} |`);
+		lines.push(
+			`  - postcode: "${a.postcode}"`,
+			`    prefecture: ${a.prefecture}`,
+			`    city: ${a.city}`,
+			`    area: ${a.area}`,
+		);
 	}
 
 	return lines.join("\n");
