@@ -51,6 +51,12 @@ OCTOPUS_EMAIL=you@example.com OCTOPUS_PASSWORD=your-password OCTOPUS_ACCOUNT_NUM
 | `get_electricity_consumption` | 30分単位の電力消費量・コスト見積 | 必要 |
 | `get_postal_areas` | 郵便番号からエリア情報を検索 | 不要 |
 
+## MCP リソース一覧
+
+| URI | 説明 | 認証 |
+|---|---|---|
+| `octopus://consumption/today` | 当日（JST）の30分単位の電力消費量・コスト見積（合計サマリ付き） | 必要 |
+
 ## クライアント設定
 
 ### Claude Desktop / Claude Code
